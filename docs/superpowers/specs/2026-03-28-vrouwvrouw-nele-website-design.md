@@ -1,4 +1,4 @@
-# Vrouwvrouw Nele — Midwife Website Design Spec
+# Vroedvrouw Nele — Midwife Website Design Spec
 
 ## Overview
 
@@ -7,8 +7,6 @@ A warm, welcoming website for Nele, a midwife ("vroedvrouw") based in Landen, Be
 **Target audience:** Dutch-speaking (Flemish) families in Landen and surrounding areas (Gingelom, Tienen, Glabbeek, Linter, Zoutleeuw, Hoegaarden).
 
 **Language:** Dutch only.
-
-**Note on branding:** "Vrouwvrouw" is the intentional brand name — a playful take on "vroedvrouw" (the Dutch word for midwife).
 
 ## Visual Identity
 
@@ -40,7 +38,7 @@ Warm, approachable, professional but not clinical. "Trusted friend who happens t
 
 ### Logo
 
-Text-based logo using Nunito ExtraBold — "Vrouwvrouw Nele". Possibly with a subtle icon element (leaf, hands, or heart motif). To be refined during implementation.
+Text-based logo using Nunito ExtraBold — "Vroedvrouw Nele". Possibly with a subtle icon element (leaf, hands, or heart motif). To be refined during implementation.
 
 ## Site Structure
 
