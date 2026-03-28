@@ -8,6 +8,8 @@ A warm, welcoming website for Nele, a midwife ("vroedvrouw") based in Landen, Be
 
 **Language:** Dutch only.
 
+**Note on branding:** "Vrouwvrouw" is the intentional brand name — a playful take on "vroedvrouw" (the Dutch word for midwife).
+
 ## Visual Identity
 
 ### Color Palette
@@ -22,10 +24,15 @@ A warm, welcoming website for Nele, a midwife ("vroedvrouw") based in Landen, Be
 
 ### Typography
 
-- **Font family:** Nunito (Google Fonts) — round, soft, playful yet professional
+- **Font family:** Nunito — round, soft, playful yet professional
 - **Headings:** Nunito Bold / ExtraBold
 - **Body:** Nunito Regular / SemiBold
 - **Single font throughout for consistency**
+- **Loading:** Self-hosted (no Google Fonts request) with `font-display: swap` to avoid layout shift and GDPR concerns
+
+### Color Accessibility Note
+
+Primary dusty rose (`#C4918E`) must not be used as text on the background (`#FAF7F4`) — contrast ratio is too low for WCAG AA. Use it for decorative elements, borders, and backgrounds only. All text uses soft charcoal (`#3D3535`) on the background, which passes WCAG AA.
 
 ### Tone
 
@@ -43,6 +50,9 @@ Text-based logo using Nunito ExtraBold — "Vrouwvrouw Nele". Possibly with a su
 - Links: Home, Over Nele, Diensten, Blog, FAQ, Contact
 - Highlighted "Afspraak maken" button → links to Doctena Sanmax
 - Mobile: hamburger menu with slide-in overlay
+  - Closes on link click, outside click, and Escape key
+  - Body scroll locked when open
+  - Focus trapped within menu for accessibility
 
 ### Pages
 
@@ -78,8 +88,9 @@ Each service: description, what to expect, and a CTA to book or contact.
 #### 4. Blog (`/blog`)
 
 - List view: cards with title, date, short excerpt
-- Individual post pages rendered from Markdown
+- Individual post pages at `/blog/:slug` (slug derived from filename, e.g., `mijn-eerste-post.md` → `/blog/mijn-eerste-post`)
 - Chronological order, no categories/tags initially
+- No pagination initially (load all posts)
 - Clean reading layout
 
 #### 5. Veelgestelde vragen (`/faq`)
@@ -93,13 +104,28 @@ Each service: description, what to expect, and a CTA to book or contact.
 - Contact form: name, email, phone (optional), message
 - Service area listed: Landen, Gingelom, Tienen, Glabbeek, Linter, Zoutleeuw, Hoegaarden
 - Prominent "Afspraak maken" button → Doctena Sanmax
-- Optional: embedded map
+- Embedded OpenStreetMap showing service area (free, no API key, GDPR-friendly)
+
+#### 7. Privacybeleid (`/privacy`)
+
+- Simple privacy policy page
+- Describes what data is collected via the contact form
+- How data is handled (Formspree processing)
+- No cookies statement
+- Link in footer
+
+#### 8. 404 Page
+
+- Friendly Dutch message ("Oeps! Deze pagina bestaat niet.")
+- Link back to homepage
+- Served as `404.html` by static host
 
 ### Footer
 
 - Contact info (email, phone)
 - Quick links to pages
 - Service area mention
+- Privacybeleid link
 - Copyright
 
 ## Animations
@@ -114,6 +140,24 @@ All animations should feel natural and fluid — modern but not distracting.
 
 Implemented via a reusable `AnimateOnScroll` wrapper component.
 
+### Animation Design Tokens
+
+- **Hover transitions:** 200ms ease
+- **Scroll reveal:** 600ms `cubic-bezier(0.4, 0, 0.2, 1)`
+- **Page transitions:** 300ms ease-in-out
+- **Accordion expand/collapse:** 300ms ease
+- **Parallax:** CSS transform, subtle (max 30px offset)
+
+## Accessibility
+
+- Target: **WCAG 2.1 AA**
+- Keyboard navigation for all interactive elements (accordion, mobile menu, buttons)
+- ARIA attributes on accordion (`aria-expanded`, `aria-controls`), mobile menu (`aria-hidden`, `role="dialog"`)
+- Skip-to-content link
+- Focus management during page transitions (focus moved to main content area)
+- All text meets minimum contrast ratio of 4.5:1
+- All images have descriptive `alt` attributes; decorative images use empty `alt=""`
+
 ## Technical Architecture
 
 ### Stack
@@ -122,24 +166,27 @@ Implemented via a reusable `AnimateOnScroll` wrapper component.
 - **Vite** — build tool and dev server
 - **Vue Router** — client-side routing
 - **SCSS** — styling with variables, mixins, and modular structure
-- **Markdown** — blog posts and FAQ content
-- **Google Fonts** — Nunito
-- **Formspree or EmailJS** — contact form handling (host-agnostic)
+- **markdown-it** — Markdown parsing for blog posts and FAQ content
+- **Nunito** — self-hosted font files
+- **Formspree** — contact form handling (simple form action, no JS SDK needed, host-agnostic)
 
 ### Project Structure
 
 ```
 src/
   assets/
+    fonts/                    # Self-hosted Nunito font files
+    images/                   # Site images (photos, icons)
+      blog/                   # Blog post images
     scss/
-      _variables.scss      # colors, fonts, breakpoints
-      _mixins.scss          # reusable SCSS mixins
-      _animations.scss      # scroll/transition animations
-      global.scss           # base styles, resets
+      _variables.scss         # colors, fonts, breakpoints
+      _mixins.scss            # reusable SCSS mixins
+      _animations.scss        # scroll/transition animations
+      global.scss             # base styles, resets
   components/
-    layout/                 # Navbar, Footer, MobileMenu
-    home/                   # Hero, ServicesPreview, BlogPreview, ContactSnippet
-    shared/                 # Button, Card, Accordion, AnimateOnScroll
+    layout/                   # Navbar, Footer, MobileMenu
+    home/                     # Hero, ServicesPreview, BlogPreview, ContactSnippet
+    shared/                   # Button, Card, Accordion, AnimateOnScroll
   views/
     Home.vue
     About.vue
@@ -148,14 +195,69 @@ src/
     BlogPost.vue
     FAQ.vue
     Contact.vue
+    Privacy.vue
+    NotFound.vue
   content/
-    blog/                   # Markdown blog posts
-    faq.md                  # FAQ content
+    blog/                     # Markdown blog posts
+    faq.md                    # FAQ content
   router/
     index.js
   App.vue
   main.js
 ```
+
+### Content Authoring
+
+**Blog post format:** Markdown files in `src/content/blog/` with YAML frontmatter:
+
+```markdown
+---
+title: "Wat te verwachten bij je eerste prenatale afspraak"
+date: 2026-03-15
+excerpt: "Een korte samenvatting van het artikel..."
+image: prenatal-visit.jpg
+---
+
+Article body in Markdown...
+```
+
+- Slug derived from filename (e.g., `eerste-afspraak.md` → `/blog/eerste-afspraak`)
+- Posts sorted by `date` descending
+- `image` field is optional; resolves to `src/assets/images/blog/`
+
+**FAQ format:** Single Markdown file (`src/content/faq.md`). Each `##` heading is a question, the body below it is the answer:
+
+```markdown
+## Wanneer neem ik best contact op met een vroedvrouw?
+
+Het is aangeraden om ...
+
+## Wat gebeurt er tijdens een prenatale consultatie?
+
+Tijdens een consultatie ...
+```
+
+**Content loading:** All Markdown content is imported at build time via Vite's `import.meta.glob`. Blog posts and FAQ are parsed with `markdown-it` and included in the static output.
+
+### Contact Form
+
+- **Service:** Formspree (form action POST, no JS SDK)
+- **Fields:** Name (required), email (required, validated format), phone (optional), message (required, min 10 chars)
+- **Spam protection:** Honeypot field (hidden input that bots fill, humans don't)
+- **States:**
+  - Default: form visible
+  - Submitting: button shows loading spinner, form disabled
+  - Success: form replaced with "Bedankt voor je bericht! We nemen zo snel mogelijk contact op."
+  - Error: inline error message, form remains editable
+- **Delivery:** To Nele's email (configured in Formspree dashboard)
+- **Doctena Sanmax URL:** Configured via `VITE_DOCTENA_URL` environment variable (placeholder until actual URL is provided)
+
+### Build and Deployment
+
+- **Static generation:** `vite-ssg` prerenderers all pages to static HTML
+- **Dynamic routes:** Blog post routes discovered at build time by enumerating `src/content/blog/*.md` files via `includedRoutes` config
+- **404 page:** Custom `NotFound.vue` component with a friendly Dutch message and link back to home. Static hosts configured to serve `404.html` for unknown routes.
+- **Output:** `dist/` directory with static HTML, CSS, JS, and assets
 
 ### Responsive Design
 
@@ -177,9 +279,9 @@ Mobile-first SCSS with breakpoints:
 
 ### External Integrations
 
-- **Doctena Sanmax:** External link for appointment booking (no embed, just links/buttons)
-- **Formspree / EmailJS:** Contact form submission handling
-- **Google Fonts:** Nunito font loading
+- **Doctena Sanmax:** External link for appointment booking (URL via `VITE_DOCTENA_URL` env var)
+- **Formspree:** Contact form submission handling
+- **OpenStreetMap:** Embedded map on contact page
 
 ## Content Status
 
@@ -188,10 +290,19 @@ Mobile-first SCSS with breakpoints:
 - Blog posts and FAQ content to be written
 - Logo to be designed
 
+## GDPR & Privacy
+
+- **No third-party requests:** Font is self-hosted, no Google Fonts/Analytics
+- **OpenStreetMap embed:** GDPR-friendly, no tracking
+- **Formspree:** Data processing noted in privacy policy
+- **Privacy policy page:** Added as a footer link (simple page describing what data is collected via the contact form and how it's handled)
+- **Cookie banner:** Not needed initially (no cookies set), but infrastructure ready if analytics are added later
+
 ## Out of Scope (for now)
 
 - Testimonials / reviews
 - Social media integration
 - CMS / admin dashboard
 - Multi-language support
+- Analytics
 - EEH as a standalone service (mentioned in About page only)
