@@ -1,0 +1,38 @@
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp $transition-scroll-reveal both;
+}
+
+.animate-fade-in {
+  animation: fadeIn $transition-scroll-reveal both;
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity $transition-page, transform $transition-page;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}

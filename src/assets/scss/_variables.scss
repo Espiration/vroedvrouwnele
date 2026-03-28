@@ -1,0 +1,29 @@
+// Colors
+$color-primary: #C4918E;
+$color-secondary: #A8BBA0;
+$color-accent: #D4A085;
+$color-background: #FAF7F4;
+$color-text: #3D3535;
+$color-white: #FFFFFF;
+
+// Typography
+$font-family: 'Nunito', sans-serif;
+$font-weight-regular: 400;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Breakpoints
+$breakpoint-tablet: 768px;
+$breakpoint-desktop: 1024px;
+
+// Animation tokens
+$transition-hover: 200ms ease;
+$transition-scroll-reveal: 600ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-page: 300ms ease-in-out;
+$transition-accordion: 300ms ease;
+$parallax-max-offset: 30px;
+
+// Layout
+$max-width: 1200px;
+$nav-height: 72px;
